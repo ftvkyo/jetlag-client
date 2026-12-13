@@ -1,20 +1,17 @@
-use bumpalo::Bump;
-use clay_layout::layout::{Alignment, LayoutAlignmentX, LayoutAlignmentY, LayoutDirection};
-use clay_layout::text::TextConfig;
-use clay_layout::{ClayLayoutScope, Color, Declaration, grow};
+use clay_layout::layout::{Alignment, LayoutAlignmentX, LayoutAlignmentY, LayoutDirection, Padding};
+use clay_layout::{Declaration, grow};
+use crate::api::data_store::DataStore;
+use crate::app::{DataContext, RenderContext};
+use crate::custom_clay_elements::ClayScope ;
+use crate::state::{StateBundle, UserState};
+use crate::views::login::render_login;
+use crate::views::main_menu::render_main_menu;
 
-use crate::app::PointerData;
-use crate::custom_clay_elements::ImageData;
-use crate::map::{MapViewPort, render_map};
-use crate::state::{AppState, StateBundle};
 
-
-pub fn render_layout<'a>(clay: &mut ClayLayoutScope<'a, 'a, ImageData, ()>, state: StateBundle, pointer_state: &PointerData, bump: &'a Bump){
+pub fn render_layout<'a>(clay: &mut ClayScope<'a>, render_context: RenderContext<'a>, state: StateBundle, data_store: DataContext){
     
-    let default_text = TextConfig { color: Color::rgb(0.0, 0.0, 0.0), font_id: 1, font_size: 14, ..Default::default() };
-
     clay.with(&Declaration::new()
-        .id(clay.id("some text"))
+        .id(clay.id("root"))
             .layout()
                 .width(grow!())
                 .height(grow!())
@@ -24,11 +21,20 @@ pub fn render_layout<'a>(clay: &mut ClayLayoutScope<'a, 'a, ImageData, ()>, stat
             .background_color((0x11, 0x11, 0x11).into()),
         // ), 
         |c| {
-            c.text("Test", default_text.end());
 
-            render_map(c, &state.cur_state.map, &mut state.next_state.map, pointer_state, "map", bump);
+            match state.cur_state.user_state {
+                UserState::LoggedOut(_) => {
+                    render_login(c, render_context, state, data_store);
+                },
+                UserState::LoggedIn(_) => {
+                    render_main_menu(c, render_context, state);
+                },
+            }
+           
+
+
+            // render_map(c, &state.cur_state.map, &mut state.next_state.map, pointer_state, "map", bump);
         });
 
-    
 }
 

@@ -1,11 +1,73 @@
-use crate::map::MapState;
+use crate::{api::{data_store::DataStore, user_api::RegisterModel}, map::MapState};
 
+#[derive(Default, Clone, PartialEq)]
+pub enum MainMenuTabs {
+    #[default]
+    JoinGame,
+    CreateGame,
+    EditTemplate
+}
 
+#[derive(Default, Clone)]
+pub struct MainMenuState {
+    pub game_code: String,
+    pub name: String,
+    pub tab: MainMenuTabs
+}
+
+pub enum MainViews {
+    Join,
+    Game
+}
+
+#[derive(Default, Clone, PartialEq)]
+pub enum LoginTabs {
+    #[default]
+    Login,
+    Register,
+}
+
+#[derive(Default, Clone)]
+pub struct RegisterValues {
+    pub password: String,
+    pub email: String,
+    pub display_name: String,
+}
+
+#[derive(Default, Clone)]
+pub struct UserLoggedOutState {
+    pub tab: LoginTabs,
+
+    pub register_model: RegisterValues
+}
+
+#[derive(Default, Clone)]
+pub struct UserLoggedInState {
+
+}
+
+#[derive(Clone)]
+pub enum UserState {
+    LoggedOut(UserLoggedOutState),
+    LoggedIn(UserLoggedInState),
+}
+
+impl Default for UserState {
+    fn default() -> Self {
+        Self::LoggedOut(UserLoggedOutState::default())
+    }
+}
 
 #[derive(Default, Clone)]
 pub struct AppState {
+
     pub debug_enabled: bool,
-    pub map: MapState
+
+    pub join_state: MainMenuState,
+
+    pub user_state: UserState,
+
+    pub map: MapState,
 }
 
 // State calculated during update, based on current State, before rendering
@@ -14,8 +76,8 @@ pub struct DerivedState {
 
 }
 
-pub struct StateBundle<'a> {
-    pub cur_state: &'a AppState,
-    pub next_state: &'a mut AppState,
-    pub derived_state: &'a DerivedState
+pub struct StateBundle<'a, T = AppState, TDerived = DerivedState> {
+    pub cur_state: &'a T,
+    pub next_state: &'a mut T,
+    pub derived_state: &'a TDerived,
 }

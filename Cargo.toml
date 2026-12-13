@@ -23,6 +23,9 @@ url = "2.5.8"
 futures = "0.3.34"
 markdown = "1.0.0"
 bumpalo = { version = "3", features = ["collections"] }
+console_error_panic_hook = "0.1"
+sha2 = "0.11.1"
+serde-wasm-bindgen = "0.6.5"
 
 [dependencies.web-sys]
 version = "0.3"

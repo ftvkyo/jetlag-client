@@ -1,6 +1,6 @@
 use bumpalo::Bump;
 use clay_layout::{ClayLayoutScope, Color, Declaration, elements::{FloatingAttachPointType, FloatingAttachToElement, FloatingClipTo}, fit, fixed, grow, layout::{LayoutDirection::{LeftToRight, TopToBottom}, Padding}, math::{Dimensions, Vector2}, text::TextConfig};
-use crate::{app::PointerData, custom_clay_elements::ImageData, map};
+use crate::{app::PointerData, custom_clay_elements::{CustomData, ImageData}, map};
 use std::{f64::consts::PI, fmt::format, mem::offset_of};
 
 #[derive(Default, Clone)]
@@ -35,16 +35,16 @@ pub fn from_mercator(x: f64, y: f64) -> (f64, f64){
     return (lat, lon);
 } 
 
-pub fn render_map<'a>(container: &mut ClayLayoutScope<'a, 'a, ImageData, ()>, map_state: &MapState, new_map_state: &mut MapState, pointer_state: &PointerData, base_id: &str, bump: &'a Bump){
+pub fn render_map<'a>(container: &mut ClayLayoutScope<'a, 'a, ImageData, CustomData>, map_state: &MapState, new_map_state: &mut MapState, pointer_state: &PointerData, base_id: &str, bump: &'a Bump){
 
-    let debug = true;
+    let debug = false;
     let max_zoom = 18;
     let min_zoom = 5;
 
     let default_text = TextConfig { color: Color::rgb(0.0, 0.0, 0.0), font_id: 1, font_size: 12, ..Default::default() };
 
-    let min_tile_size = (256 - 64) as f32;
-    let max_tile_size = (256 + 64) as f32;
+    let min_tile_size = (512/2) as f32;
+    let max_tile_size = 512 as f32;
 
     let mut zoom_frac = map_state.view_port.zoom - map_state.view_port.zoom.floor();
 
@@ -110,7 +110,7 @@ pub fn render_map<'a>(container: &mut ClayLayoutScope<'a, 'a, ImageData, ()>, ma
                             
                         .end(), |c|{
 
-                        let mut img_dec: Declaration<'a, ImageData, ()> = Declaration::new();
+                        let mut img_dec: Declaration<'a, ImageData, CustomData> = Declaration::new();
 
                         if c.hovered() {
                             any_hovered = true;
@@ -248,7 +248,3 @@ pub fn render_map<'a>(container: &mut ClayLayoutScope<'a, 'a, ImageData, ()>, ma
     });
 
 }
-
-// pub fn add_map_interaction<'a>(clay: &mut ClayLayoutScope<'a, 'a, ImageData, ()>, ){
-
-// }

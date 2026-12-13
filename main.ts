@@ -1,4 +1,4 @@
-import init, { App, PointerData } from "./pkg/sidney_website.js";
+import init, { App, InputUpdate, PointerData } from "./pkg/sidney_website.js";
 // import wasmUrl from "./pkg/sidney_website_bg.wasm?url";
 import { type CustomCommand, type Font, HTMLRenderer, type ImageCommand, type RenderCommand } from "rust_clay/assets/html_renderer.js";
 
@@ -6,9 +6,39 @@ type ImageData = {
     source: string
 }
 
+type InputData = {
+    t: 'INPUT';
+    inputType: string;
+    hint: string;
+    value: string;
+}
+
+type CustomData = InputData
+
 type RendererOutput = {
-    renderCommands: RenderCommand<ImageData, {}>[],
+    renderCommands: RenderCommand<ImageData, CustomData>[],
     deleted: number[],
+    updatedPersistentValues?: {}
+}
+
+// type InputUpdate = {
+//     // Id of the updated element
+//     id: number;
+
+//     // New value of the input
+//     value: string
+// }
+
+const state = {
+    mousePositionXThisFrame: 0,
+    mousePositionYThisFrame: 0,
+    mouseWheelXThisFrame: 0,
+    mouseWheelYThisFrame: 0,
+    touchDown: false,
+    mouseDown: false,
+    mouseDownThisFrame: false,
+    keyPressesThisFrame: [] as string[],
+    inputUpdates: [] as InputUpdate[],
 }
 
 class AppHTMLRenderer extends HTMLRenderer<ImageData> {
@@ -19,7 +49,16 @@ class AppHTMLRenderer extends HTMLRenderer<ImageData> {
         (element as HTMLImageElement).src = renderCommand.config.source;
     }
 
-    renderCustom(_: CustomCommand<{}>, __: HTMLElement): void {
+    renderCustom(renderCommand: CustomCommand<CustomData>, e: HTMLElement): void {
+        switch(renderCommand.config.t){
+            case "INPUT":
+                let input = document.createElement("input");
+                input.type = renderCommand.config.inputType
+                input.value = renderCommand.config.value
+                input.style.width = "100%"
+                input.addEventListener("input", _ => state.inputUpdates.push(new InputUpdate(renderCommand.id, input.value)))
+                e.appendChild(input)
+        }
     }
 
 }
@@ -27,15 +66,15 @@ class AppHTMLRenderer extends HTMLRenderer<ImageData> {
 const fonts: Font[] = [
     {
         fontFamily: '"Segoe UI", sans-serif',
-        fontClass: ['glow'],
+        fontClass: [],
         fontStyleMod: (e, c, f) => {}
     },
     {
         fontFamily: '"Maple Mono"',
-        fontClass: ['glow'],
+        fontClass: [],
         fontStyleMod: (e, c, f) => {
-            e.style.color = '#fff'
-            e.style.textShadow = `0 0 7px #fff, 0 0 7px #fff, 0 0 15px #fff, 0 0 30px ${c}, 0 0 52px ${c}`
+            // e.style.color = c
+            // e.style.textShadow = `0 0 7px #fff, 0 0 7px #fff, 0 0 15px #fff, 0 0 30px ${c}, 0 0 52px ${c}`
         }
     },
     {
@@ -48,19 +87,9 @@ const fonts: Font[] = [
     },
 ]
 
-const state = {
-    mousePositionXThisFrame: 0,
-    mousePositionYThisFrame: 0,
-    mouseWheelXThisFrame: 0,
-    mouseWheelYThisFrame: 0,
-    touchDown: false,
-    mouseDown: false,
-    mouseDownThisFrame: false,
-    keyPressesThisFrame: [] as string[]
-}
 
 
-const htmlRoot = document.body.appendChild(document.createElement('div'));
+const htmlRoot = document.getElementById('app')!;
 const canvasRoot = document.body.appendChild(document.createElement('canvas'));
 const canvasContext = canvasRoot.getContext("2d")!;
 
@@ -80,20 +109,18 @@ function renderLoop(currentTime: number, lastTime: number, r: App){
     pointerData.mouse_wheel_x = state.mouseWheelXThisFrame;
     pointerData.mouse_wheel_y = state.mouseWheelYThisFrame;
 
-    // console.log(`${state.mouseWheelYThisFrame}`)
-
     const delta_time = currentTime - lastTime
 
-    const renderResult = r.clay_render(window.innerWidth, window.innerHeight, pointerData, state.keyPressesThisFrame, delta_time) as RendererOutput;
+    const renderResult = r.clay_render(window.innerWidth, window.innerHeight, pointerData, state.keyPressesThisFrame, state.inputUpdates, delta_time) as RendererOutput;
     
     htmlRenderer.renderHtml(renderResult.renderCommands, renderResult.deleted.map(v => v?.toString()));
 
-    // if('newPath' in renderResult){
-    //     window.history.pushState(null, "", "/" + renderResult.newPath)
-    //     console.log(`Navigation to /${renderResult.newPath}`)
-    // }
+    if('updatedPersistentValues' in renderResult){
+        localStorage.setItem('rustValues', JSON.stringify(renderResult.updatedPersistentValues));
+    }
 
     state.keyPressesThisFrame = []
+    state.inputUpdates = []
     state.mouseWheelXThisFrame = 0;
     state.mouseWheelYThisFrame = 0;
 
@@ -168,7 +195,11 @@ document.addEventListener("keydown", (event) => {
 
 await init()
 
-const app = new App()
+const app = new App({
+    token: '',
+    refresh_token: '',
+    is_dirty: true
+})
 app.set_measure_text(htmlRenderer.makeMeasureText())
 
 // clay_init(measureText)

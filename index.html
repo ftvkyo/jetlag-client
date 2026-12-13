@@ -46,16 +46,54 @@
             pointer-events: none;
         }
 
+        #app {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+        }
+
         a {
             cursor: pointer;
             pointer-events: all;
+        }
+
+        input {
+            pointer-events: all;
+        
+            box-sizing: border-box;     /* border + padding included in width */
+            width: 100%;
+            height: 100%;
+            padding: 6px 10px;
+
+            font-family: "Maple Mono", ui-monospace, monospace;
+            font-size: inherit;
+            color: #fff;
+            caret-color: #fff;
+
+            background: rgba(0, 0, 0, 0);
+            border: 2px solid #fff;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        input:focus {
+            box-shadow: 0 0 7px #fff, 0 0 15px #0fa;   /* matches your .glow style */
+        }
+
+        /* Stop browser autofill from turning the field light */
+        input:-webkit-autofill {
+            -webkit-text-fill-color: #fff;
+            box-shadow: 0 0 0 1000px rgb(17, 17, 17) inset;
         }
 
         .text {
             pointer-events: all;
             white-space: pre;
         }
-
 
         .glow {
 
@@ -66,8 +104,6 @@
                 0 0 30px #0fa,
                 0 0 52px #0fa;
         }
-
-
 
 
         /* TODO special exception for text selection in debug tools */
@@ -81,6 +117,6 @@
 
 
   <body>
-
+    <div id="app"></div>
   </body>
 </html>

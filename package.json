@@ -3,7 +3,7 @@
     "rust_clay": "file:../../clay-ui-rs/clay"
   },
   "scripts": {
-    "wasm": "wasm-pack build --target web --out-dir pkg",
+    "wasm": "wasm-pack build --dev --target web --out-dir pkg",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "npm run wasm && npm run typecheck && vite build",
