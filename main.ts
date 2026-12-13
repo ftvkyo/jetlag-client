@@ -99,6 +99,7 @@ canvasRoot.style.display = 'none';
 const tmp = document.createElement("DIV");
 const htmlRenderer = new AppHTMLRenderer(htmlRoot, tmp, canvasContext, fonts);
 
+
 function renderLoop(currentTime: number, lastTime: number, r: App){
 
     const pointerData = new PointerData();
@@ -195,11 +196,15 @@ document.addEventListener("keydown", (event) => {
 
 await init()
 
-const app = new App({
+const localStorageItems = localStorage.getItem('rustValues');
+
+const deserialized = !!localStorageItems ? JSON.parse(localStorageItems) : {
     token: '',
     refresh_token: '',
     is_dirty: true
-})
+}
+
+const app = new App(deserialized)
 app.set_measure_text(htmlRenderer.makeMeasureText())
 
 // clay_init(measureText)

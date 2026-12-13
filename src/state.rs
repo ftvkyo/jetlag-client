@@ -35,10 +35,18 @@ pub struct RegisterValues {
 }
 
 #[derive(Default, Clone)]
+pub struct LoginValues {
+    pub email: String,
+    pub password: String,
+}
+
+#[derive(Default, Clone)]
 pub struct UserLoggedOutState {
     pub tab: LoginTabs,
 
-    pub register_model: RegisterValues
+    pub register_model: RegisterValues,
+
+    pub login_model: LoginValues,
 }
 
 #[derive(Default, Clone)]
@@ -76,8 +84,8 @@ pub struct DerivedState {
 
 }
 
-pub struct StateBundle<'a, T = AppState, TDerived = DerivedState> {
+pub struct StateBundle<'a, T = AppState> {
     pub cur_state: &'a T,
     pub next_state: &'a mut T,
-    pub derived_state: &'a TDerived,
+    // pub derived_state: &'a TDerived,
 }

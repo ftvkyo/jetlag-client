@@ -28,6 +28,13 @@ pub struct RegisterModel {
     pub passwordHash: String
 }
 
+
+#[derive(serde::Serialize, Default, Clone)]
+pub struct LoginModel {
+    pub email: String,
+    pub passwordHash: String
+}
+
 pub fn hash_password(password: &str, user_name: &str) -> String{
 
     let mut hasher = Sha512::new();
@@ -38,13 +45,20 @@ pub fn hash_password(password: &str, user_name: &str) -> String{
 
 pub fn request_register<'a, 'b>(base_url: &'a str, register_model: &RegisterModel) -> impl Future<Output = Result<LoginResult, FetchJsonErrors>> + use<'b> {
     
-    let url = format!("{}/api/User/create", base_url);
+    let url = format!("{}/api/user/create", base_url);
 
-    // let mut xx = String::from(base_url);
-    // xx += "/api/User/create";
-    
     let serialized = serde_json::to_string(register_model).unwrap();
+    
+    let res = fetch_json_with_body(&url, serialized.as_str());
 
+    return res;
+}
+
+pub fn request_login<'a, 'b>(base_url: &'a str, register_model: &LoginModel) -> impl Future<Output = Result<LoginResult, FetchJsonErrors>> + use<'b> {
+    
+    let url = format!("{}/api/user/login", base_url);
+
+    let serialized = serde_json::to_string(register_model).unwrap();
     
     let res = fetch_json_with_body(&url, serialized.as_str());
 

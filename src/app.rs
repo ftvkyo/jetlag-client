@@ -74,7 +74,7 @@ pub struct App {
     command_cache: Cell<HashMap<u64, CommandState>>,
     state: Cell<AppState>,
     next_state: Cell<AppState>,
-    derived_state: Cell<DerivedState>,
+    // derived_state: Cell<DerivedState>,
     // Arena memory that can be used to allocate things during rendering (gets freed after rendering)
     bump: Bump,      
     data_store: DataStore,
@@ -96,7 +96,7 @@ impl App{
             command_cache: Cell::default(),
             state: Cell::new(AppState { map: MapState { view_port: MapViewPort{lat: 55.966429, lon: -3.177097, zoom: 9.0}, ..Default::default()}, ..Default::default() }),
             next_state: Cell::default(), 
-            derived_state: Cell::default(),
+            // derived_state: Cell::default(),
             bump: Bump::with_capacity(10e3 as usize), // Alloc 10kb of bump initially
             data_store: DataStore::default(),
             persistent_storage
@@ -115,7 +115,7 @@ impl App{
         let bump = &self.bump;
 
         let state = self.state.get_mut();
-        let derived_state = self.derived_state.get_mut();
+        // let derived_state = self.derived_state.get_mut();
         let data_store = &mut self.data_store;
         let clay = self.clay.get_mut();
         let persistent_storage = &mut self.persistent_storage;
@@ -129,7 +129,7 @@ impl App{
         handle_global_key_presses(state, &key_press_lookup);
         update_clay_state(clay, width, height, &pointer_state, state.debug_enabled, delta_time);
 
-        update(data_store, state, derived_state);
+        update(data_store, state, persistent_storage);
 
         self.next_state.replace(state.clone());
         let next_state = self.next_state.get_mut();
@@ -141,13 +141,12 @@ impl App{
             key_press_lookup: &key_press_lookup,
             input_update_lookup: &input_update_lookup,
             style: &Style::default(),
-            base_url: &String::from("https://localhost:5001"),
+            base_url: &String::from("http://localhost:5097"),
         };
 
          let state_bundle = StateBundle {
             cur_state: state,
-            next_state,
-            derived_state
+            next_state
         };
 
         let data_context = DataContext {
@@ -174,7 +173,6 @@ impl App{
             self.persistent_storage.is_dirty = false;
             Reflect::set(&res, &UPDATED_PERSISTENT_VALUES_STR, &serde_wasm_bindgen::to_value(&self.persistent_storage).unwrap_or_default()).unwrap();
         }
-
 
         return res;
     }
