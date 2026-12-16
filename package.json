@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "rust_clay": "file:../../clay-ui-rs/clay"
+    "rust_clay": "github:ftvkyo/clay"
   },
   "scripts": {
     "wasm": "wasm-pack build --dev --target web --out-dir pkg",
